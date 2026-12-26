@@ -1,0 +1,319 @@
+{
+  "drawings": 51750,
+  "share_drawn": {
+    "0.1": {
+      "top1": 0.0436,
+      "top5": 0.1478,
+      "average_confidence": 0.0794,
+      "calibration_gap": 0.0358,
+      "by_confidence": [
+        {
+          "says": 0.048,
+          "right": 0.035,
+          "drawings": 40551
+        },
+        {
+          "says": 0.134,
+          "right": 0.052,
+          "drawings": 8043
+        },
+        {
+          "says": 0.239,
+          "right": 0.086,
+          "drawings": 1704
+        },
+        {
+          "says": 0.342,
+          "right": 0.115,
+          "drawings": 646
+        },
+        {
+          "says": 0.447,
+          "right": 0.182,
+          "drawings": 357
+        },
+        {
+          "says": 0.549,
+          "right": 0.273,
+          "drawings": 194
+        },
+        {
+          "says": 0.647,
+          "right": 0.239,
+          "drawings": 109
+        },
+        {
+          "says": 0.748,
+          "right": 0.309,
+          "drawings": 68
+        },
+        {
+          "says": 0.846,
+          "right": 0.34,
+          "drawings": 50
+        },
+        {
+          "says": 0.959,
+          "right": 0.536,
+          "drawings": 28
+        }
+      ]
+    },
+    "0.25": {
+      "top1": 0.1586,
+      "top5": 0.3935,
+      "average_confidence": 0.2112,
+      "calibration_gap": 0.0546,
+      "by_confidence": [
+        {
+          "says": 0.066,
+          "right": 0.069,
+          "drawings": 18056
+        },
+        {
+          "says": 0.142,
+          "right": 0.104,
+          "drawings": 15214
+        },
+        {
+          "says": 0.245,
+          "right": 0.177,
+          "drawings": 7135
+        },
+        {
+          "says": 0.346,
+          "right": 0.239,
+          "drawings": 4070
+        },
+        {
+          "says": 0.447,
+          "right": 0.317,
+          "drawings": 2476
+        },
+        {
+          "says": 0.546,
+          "right": 0.366,
+          "drawings": 1598
+        },
+        {
+          "says": 0.647,
+          "right": 0.457,
+          "drawings": 1163
+        },
+        {
+          "says": 0.748,
+          "right": 0.506,
+          "drawings": 889
+        },
+        {
+          "says": 0.847,
+          "right": 0.622,
+          "drawings": 598
+        },
+        {
+          "says": 0.95,
+          "right": 0.779,
+          "drawings": 551
+        }
+      ]
+    },
+    "0.5": {
+      "top1": 0.4165,
+      "top5": 0.7232,
+      "average_confidence": 0.4369,
+      "calibration_gap": 0.0307,
+      "by_confidence": [
+        {
+          "says": 0.077,
+          "right": 0.107,
+          "drawings": 4056
+        },
+        {
+          "says": 0.147,
+          "right": 0.162,
+          "drawings": 9697
+        },
+        {
+          "says": 0.248,
+          "right": 0.245,
+          "drawings": 7522
+        },
+        {
+          "says": 0.348,
+          "right": 0.334,
+          "drawings": 6111
+        },
+        {
+          "says": 0.449,
+          "right": 0.42,
+          "drawings": 5228
+        },
+        {
+          "says": 0.548,
+          "right": 0.487,
+          "drawings": 4289
+        },
+        {
+          "says": 0.649,
+          "right": 0.599,
+          "drawings": 3497
+        },
+        {
+          "says": 0.75,
+          "right": 0.68,
+          "drawings": 3073
+        },
+        {
+          "says": 0.85,
+          "right": 0.789,
+          "drawings": 3146
+        },
+        {
+          "says": 0.961,
+          "right": 0.918,
+          "drawings": 5131
+        }
+      ]
+    },
+    "0.75": {
+      "top1": 0.6573,
+      "top5": 0.8923,
+      "average_confidence": 0.6321,
+      "calibration_gap": 0.0254,
+      "by_confidence": [
+        {
+          "says": 0.078,
+          "right": 0.122,
+          "drawings": 934
+        },
+        {
+          "says": 0.151,
+          "right": 0.231,
+          "drawings": 3634
+        },
+        {
+          "says": 0.251,
+          "right": 0.307,
+          "drawings": 4238
+        },
+        {
+          "says": 0.35,
+          "right": 0.384,
+          "drawings": 4650
+        },
+        {
+          "says": 0.451,
+          "right": 0.489,
+          "drawings": 5023
+        },
+        {
+          "says": 0.549,
+          "right": 0.57,
+          "drawings": 4960
+        },
+        {
+          "says": 0.649,
+          "right": 0.68,
+          "drawings": 4519
+        },
+        {
+          "says": 0.749,
+          "right": 0.769,
+          "drawings": 4406
+        },
+        {
+          "says": 0.852,
+          "right": 0.864,
+          "drawings": 5271
+        },
+        {
+          "says": 0.969,
+          "right": 0.969,
+          "drawings": 14115
+        }
+      ]
+    },
+    "1.0": {
+      "top1": 0.7634,
+      "top5": 0.9345,
+      "average_confidence": 0.7295,
+      "calibration_gap": 0.0336,
+      "by_confidence": [
+        {
+          "says": 0.076,
+          "right": 0.154,
+          "drawings": 475
+        },
+        {
+          "says": 0.153,
+          "right": 0.253,
+          "drawings": 1798
+        },
+        {
+          "says": 0.252,
+          "right": 0.328,
+          "drawings": 2524
+        },
+        {
+          "says": 0.352,
+          "right": 0.415,
+          "drawings": 3194
+        },
+        {
+          "says": 0.452,
+          "right": 0.494,
+          "drawings": 3758
+        },
+        {
+          "says": 0.549,
+          "right": 0.596,
+          "drawings": 4370
+        },
+        {
+          "says": 0.65,
+          "right": 0.701,
+          "drawings": 4291
+        },
+        {
+          "says": 0.75,
+          "right": 0.802,
+          "drawings": 4471
+        },
+        {
+          "says": 0.854,
+          "right": 0.89,
+          "drawings": 5802
+        },
+        {
+          "says": 0.973,
+          "right": 0.978,
+          "drawings": 21067
+        }
+      ]
+    }
+  },
+  "hardest": {
+    "van": 0.267,
+    "marker": 0.273,
+    "bear": 0.28,
+    "garden hose": 0.367,
+    "hurricane": 0.367,
+    "cup": 0.373,
+    "oven": 0.373,
+    "cooler": 0.38,
+    "truck": 0.4,
+    "pond": 0.427
+  },
+  "easiest": {
+    "mermaid": 0.987,
+    "The Mona Lisa": 0.967,
+    "star": 0.96,
+    "stop sign": 0.953,
+    "rain": 0.947,
+    "ice cream": 0.947,
+    "cactus": 0.94,
+    "wine glass": 0.94,
+    "skull": 0.933,
+    "rollerskates": 0.933
+  }
+}

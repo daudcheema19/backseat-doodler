@@ -1,0 +1,302 @@
+{
+  "known": 16080,
+  "categories": 200,
+  "share_drawn": {
+    "0.1": {
+      "top1": 0.0805,
+      "top5": 0.2312,
+      "average_confidence": 0.1408,
+      "calibration_gap": 0.0602,
+      "by_confidence": [
+        {
+          "says": 0.056,
+          "right": 0.037,
+          "drawings": 8588
+        },
+        {
+          "says": 0.141,
+          "right": 0.076,
+          "drawings": 4263
+        },
+        {
+          "says": 0.243,
+          "right": 0.141,
+          "drawings": 1555
+        },
+        {
+          "says": 0.346,
+          "right": 0.183,
+          "drawings": 710
+        },
+        {
+          "says": 0.444,
+          "right": 0.219,
+          "drawings": 379
+        },
+        {
+          "says": 0.545,
+          "right": 0.304,
+          "drawings": 227
+        },
+        {
+          "says": 0.648,
+          "right": 0.28,
+          "drawings": 157
+        },
+        {
+          "says": 0.743,
+          "right": 0.41,
+          "drawings": 100
+        },
+        {
+          "says": 0.848,
+          "right": 0.589,
+          "drawings": 56
+        },
+        {
+          "says": 0.949,
+          "right": 0.778,
+          "drawings": 45
+        }
+      ]
+    },
+    "0.25": {
+      "top1": 0.2585,
+      "top5": 0.5167,
+      "average_confidence": 0.3392,
+      "calibration_gap": 0.081,
+      "by_confidence": [
+        {
+          "says": 0.072,
+          "right": 0.073,
+          "drawings": 2220
+        },
+        {
+          "says": 0.147,
+          "right": 0.112,
+          "drawings": 3984
+        },
+        {
+          "says": 0.248,
+          "right": 0.175,
+          "drawings": 2746
+        },
+        {
+          "says": 0.348,
+          "right": 0.252,
+          "drawings": 1964
+        },
+        {
+          "says": 0.448,
+          "right": 0.317,
+          "drawings": 1447
+        },
+        {
+          "says": 0.546,
+          "right": 0.392,
+          "drawings": 1039
+        },
+        {
+          "says": 0.648,
+          "right": 0.471,
+          "drawings": 811
+        },
+        {
+          "says": 0.75,
+          "right": 0.56,
+          "drawings": 616
+        },
+        {
+          "says": 0.852,
+          "right": 0.68,
+          "drawings": 562
+        },
+        {
+          "says": 0.958,
+          "right": 0.863,
+          "drawings": 691
+        }
+      ]
+    },
+    "0.5": {
+      "top1": 0.4974,
+      "top5": 0.7639,
+      "average_confidence": 0.5581,
+      "calibration_gap": 0.0606,
+      "by_confidence": [
+        {
+          "says": 0.082,
+          "right": 0.071,
+          "drawings": 294
+        },
+        {
+          "says": 0.154,
+          "right": 0.134,
+          "drawings": 1599
+        },
+        {
+          "says": 0.25,
+          "right": 0.203,
+          "drawings": 1978
+        },
+        {
+          "says": 0.348,
+          "right": 0.294,
+          "drawings": 1870
+        },
+        {
+          "says": 0.45,
+          "right": 0.389,
+          "drawings": 1737
+        },
+        {
+          "says": 0.548,
+          "right": 0.495,
+          "drawings": 1557
+        },
+        {
+          "says": 0.649,
+          "right": 0.541,
+          "drawings": 1425
+        },
+        {
+          "says": 0.752,
+          "right": 0.632,
+          "drawings": 1233
+        },
+        {
+          "says": 0.852,
+          "right": 0.758,
+          "drawings": 1430
+        },
+        {
+          "says": 0.964,
+          "right": 0.923,
+          "drawings": 2957
+        }
+      ]
+    },
+    "0.75": {
+      "top1": 0.6274,
+      "top5": 0.8621,
+      "average_confidence": 0.6569,
+      "calibration_gap": 0.0298,
+      "by_confidence": [
+        {
+          "says": 0.084,
+          "right": 0.043,
+          "drawings": 92
+        },
+        {
+          "says": 0.157,
+          "right": 0.132,
+          "drawings": 839
+        },
+        {
+          "says": 0.253,
+          "right": 0.213,
+          "drawings": 1315
+        },
+        {
+          "says": 0.349,
+          "right": 0.328,
+          "drawings": 1462
+        },
+        {
+          "says": 0.452,
+          "right": 0.424,
+          "drawings": 1539
+        },
+        {
+          "says": 0.549,
+          "right": 0.519,
+          "drawings": 1562
+        },
+        {
+          "says": 0.648,
+          "right": 0.617,
+          "drawings": 1386
+        },
+        {
+          "says": 0.751,
+          "right": 0.703,
+          "drawings": 1406
+        },
+        {
+          "says": 0.854,
+          "right": 0.803,
+          "drawings": 1759
+        },
+        {
+          "says": 0.969,
+          "right": 0.952,
+          "drawings": 4720
+        }
+      ]
+    },
+    "1.0": {
+      "top1": 0.6567,
+      "top5": 0.8882,
+      "average_confidence": 0.663,
+      "calibration_gap": 0.0107,
+      "by_confidence": [
+        {
+          "says": 0.082,
+          "right": 0.092,
+          "drawings": 98
+        },
+        {
+          "says": 0.158,
+          "right": 0.188,
+          "drawings": 797
+        },
+        {
+          "says": 0.251,
+          "right": 0.26,
+          "drawings": 1224
+        },
+        {
+          "says": 0.35,
+          "right": 0.35,
+          "drawings": 1405
+        },
+        {
+          "says": 0.449,
+          "right": 0.448,
+          "drawings": 1532
+        },
+        {
+          "says": 0.55,
+          "right": 0.539,
+          "drawings": 1552
+        },
+        {
+          "says": 0.65,
+          "right": 0.649,
+          "drawings": 1437
+        },
+        {
+          "says": 0.751,
+          "right": 0.738,
+          "drawings": 1466
+        },
+        {
+          "says": 0.852,
+          "right": 0.822,
+          "drawings": 1828
+        },
+        {
+          "says": 0.969,
+          "right": 0.96,
+          "drawings": 4741
+        }
+      ]
+    }
+  },
+  "never_seen": {
+    "drawings": 1839,
+    "average_confidence": 0.409,
+    "says_90_or_more": 0.055,
+    "known_beats_unknown": 0.754
+  }
+}

@@ -143,3 +143,10 @@ def test_guesses_change_while_the_pen_is_down(page):
 def test_all_guesses_visible_while_drawing(page):
     box = page.locator("#guesses").bounding_box()
     assert box["y"] + box["height"] <= page.viewport_size["height"]
+
+
+def test_reused_work_gives_the_same_answer(page):
+    draw(page, drawings(3)[2])
+    again = page.evaluate("""() => { let s = model.start(); strokes.forEach((k, i) => {
+        s = model.run(s, toPoints(k, sizeOf(strokes.slice(0, i + 1)))); }); return Array.from(model.guess(s)); }""")
+    assert np.abs(np.array(again) - np.array(page.evaluate("Array.from(current())"))).max() < 1e-9

@@ -49,10 +49,19 @@ function buttons() {
 
 // Finished strokes keep their state, so only the line being drawn is read again.
 const before = () => (states.length ? states[states.length - 1] : model.start());
+// The start of a line rarely changes as it grows, so it isn't read again either.
+let read = [];
+function readLine(line) {
+  const points = toPoints(line, sizeOf([...strokes, line])), same = (a, b) => a[0] === b[0] && a[1] === b[1];
+  let k = 0;
+  while (k < points.length && k < read.length && same(points[k], read[k].at)) k++;
+  read.length = k;
+  for (; k < points.length; k++) read.push({ at: points[k], state: model.step(k ? read[k - 1].state : before(), points[k]) });
+  return read[read.length - 1].state;
+}
 function look() {
   queued = false;
-  if (!model || !drawing) return;
-  show(model.guess(model.run(before(), toPoints(drawing, sizeOf([...strokes, drawing])))));
+  if (model && drawing) show(model.guess(readLine(drawing)));
 }
 const current = () => (strokes.length ? model.guess(before()) : null);
 
@@ -64,7 +73,7 @@ canvas.addEventListener("pointerdown", (e) => {
   if (!model || drawing || replaying || e.button) return;
   canvas.setPointerCapture(e.pointerId);
   answer = null; $("verdict").textContent = "";
-  drawing = [place(e)]; drawing.id = e.pointerId;
+  read = []; drawing = [place(e)]; drawing.id = e.pointerId;
   paint([...strokes, drawing]); buttons(); look();
 });
 canvas.addEventListener("pointermove", (e) => {
@@ -76,7 +85,7 @@ canvas.addEventListener("pointermove", (e) => {
 });
 function lift(e) {
   if (!drawing || e.pointerId !== drawing.id) return;
-  const s = drawing, state = model.run(before(), toPoints(s, sizeOf([...strokes, s])));
+  const s = drawing, state = readLine(s);
   strokes.push(s); states.push(state); drawing = null;
   show(current()); buttons();
 }
