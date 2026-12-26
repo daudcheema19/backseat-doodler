@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path("data")
-SLICE = 12_000_000
+SLICE = 24_000_000
 MAX_POINTS = 200
 N_VAL, N_TEST = 100, 150  # per category
 CATEGORIES = "https://raw.githubusercontent.com/googlecreativelab/quickdraw-dataset/master/categories.txt"

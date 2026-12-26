@@ -85,7 +85,7 @@ def pack():
 def evaluate(name, threads=8):
     import torch
 
-    from doodler.evaluate import SHARES, SIZE, cut, load, probabilities, scores
+    from doodler.evaluate import SHARES, SIZE, cut, load, probabilities, scores, split_else
 
     torch.set_num_threads(threads)
     words = json.loads((ROOT / "words.json").read_text())
@@ -97,15 +97,17 @@ def evaluate(name, threads=8):
     y = np.array([words.index(named[i]) for i in known])
     model, res = load(Path("runs") / name / "model.pt"), {"known": len(known), "categories": len(set(y)), "share_drawn": {}}
     for s in SHARES:
-        p = probabilities(model, [cut(d, s) for d in get(known)])
+        p, other = split_else(probabilities(model, [cut(d, s) for d in get(known)]))
         res["share_drawn"][str(s)] = r = scores(p, y)
         print("TU-Berlin", s, {k: v for k, v in r.items() if k != "by_confidence"}, flush=True)
-    strange = probabilities(model, get([i for i, n in enumerate(named) if n in UNKNOWN])).max(1)
-    # How often a finished drawing of something it knows gets a higher top percentage than one of something it doesn't.
-    top = p.max(1)
-    auc = np.searchsorted(np.sort(strange), top).mean() / len(strange)
-    res["never_seen"] = {"drawings": len(strange), "average_confidence": round(float(strange.mean()), 3), "says_90_or_more": round(float((strange >= 0.9).mean()), 3),
-                         "known_beats_unknown": round(float(auc), 3)}
+    auc = lambda know, dont: round(float(np.searchsorted(np.sort(dont), know).mean() / len(dont)), 3)
+    strange, strange_other = split_else(probabilities(model, get([i for i, n in enumerate(named) if n in UNKNOWN])))
+    # known_beats_unknown: how often a finished drawing of something it knows looks more familiar than one of something it doesn't.
+    res["never_seen"] = {"drawings": len(strange), "average_confidence": round(float(strange.max(1).mean()), 3),
+                         "says_90_or_more": round(float((strange.max(1) >= 0.9).mean()), 3), "known_beats_unknown": auc(p.max(1), strange.max(1))}
+    if other is not None:
+        res["never_seen"] |= {"known_beats_unknown_by_something_else": auc(-other, -strange_other),
+                              "says_something_else": {"never_seen": round(float((strange_other > 0.5).mean()), 3), "known": round(float((other > 0.5).mean()), 3)}}
     print("never seen", res["never_seen"])
     (Path("results") / f"{name}-tuberlin.json").write_text(json.dumps(res, indent=2) + "\n")
 

@@ -1,7 +1,12 @@
 """Train on the GPU: .venv-gpu/bin/python -m doodler.train_gpu --minutes 60 --name full
 
-The same recipe as doodler.train, with every drawing held on the card and prepared there. Saves its place every
-few minutes and when told to stop; running it again carries on.
+Every drawing is held on the card and prepared there. Saves its place every few minutes and when told to stop;
+running it again carries on. With --teacher, the model also learns to match a larger one at every point.
+
+What the model sees besides whole drawings:
+- half of them are cut at a random share of their line length, usually mid-line, as when someone is still drawing
+- a few start as one thing and turn into another. From partway into the second, the right answer is an extra
+  category, "something else"
 """
 
 import argparse
@@ -14,9 +19,13 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 
 from doodler.model import Doodler
-from doodler.train import ROOT, Drawings, loss_fn, validate
+from doodler.evaluate import load
+from doodler.train import ROOT, Drawings, validate
+
+MIXED = 0.06  # share of drawings that turn into something else
 
 
 class Pile:
@@ -39,21 +48,57 @@ class Pile:
         return i[torch.randperm(groups, device=self.device)]
 
     def batch(self, i):
-        """As Drawings.batch with rng: resized, stretched, tilted, and some points shown partway along their line."""
+        """Points, the right answer at every point (-100: don't score) and how much each point counts."""
         b, dev = len(i), self.device
         n = self.start[i + 1] - self.start[i]
-        t = torch.arange(int(n.max()), device=dev)
+        T = int(n.max())
+        t = torch.arange(T, device=dev)
+        # Mixed drawings: the first part of one, then another from the same batch.
+        other = torch.roll(i, 1)
+        mixed = (torch.rand(b, device=dev) < MIXED) & (self.label[i] != self.label[other])
+        turn_at = (n * torch.empty(b, device=dev).uniform_(0.3, 0.8)).long().clamp(min=1)
+        n2 = self.start[other + 1] - self.start[other]
+        second = mixed[:, None] & (t >= turn_at[:, None])
+        at = torch.where(second, self.start[other][:, None] + t - turn_at[:, None], self.start[i][:, None] + t)
+        n = torch.where(mixed, (turn_at + n2).clamp(max=T), n)
         mask = t < n[:, None]
-        p = self.points[(self.start[i][:, None] + t).clamp(max=len(self.points) - 1)].float() * mask[..., None]
+        p = self.points[at.clamp(max=len(self.points) - 1)].float() * mask[..., None]
         xy, new = p[..., :2] / 255, p[..., 2:]
+        # Cut half of them at a random share of their line length.
+        step = torch.diff(xy, dim=1, prepend=xy[:, :1])
+        seg = step.norm(dim=-1) * (new[..., 0] == 0) * mask
+        along = seg.cumsum(1)
+        cut = torch.rand(b, device=dev) < 0.5
+        goal = along[:, -1] * torch.empty(b, device=dev).uniform_(0.03, 1)
+        k = torch.where(cut, (along < goal[:, None]).sum(1), n - 1).clamp(max=T - 1).minimum(n - 1)
+        r = torch.arange(b, device=dev)
+        back = ((along[r, k] - goal) / seg[r, k].clamp(min=1e-6)).clamp(0, 1) * (cut & (seg[r, k] > 0))
+        xy[r, k] = xy[r, k] - back[:, None] * step[r, k]
+        n = k + 1
+        mask = t < n[:, None]
+        # Any size, a little stretched and tilted: a half-finished drawing doesn't show how big it will end up.
         size = torch.exp(torch.empty(b, 1, 1, device=dev).uniform_(math.log(0.3), math.log(1.1)) + 0.08 * torch.randn(b, 1, 2, device=dev))
         a = 0.08 * torch.randn(b, device=dev)
         turn = torch.stack([a.cos(), -a.sin(), a.sin(), a.cos()], -1).view(b, 2, 2)
         xy = (xy @ turn) * size
-        early = (torch.rand(mask.shape, device=dev) < 0.1) & (new[..., 0] == 0) & (t > 0)
-        prev = torch.roll(xy, 1, 1)
-        xy = torch.where(early[..., None], prev + torch.rand(*mask.shape, 1, device=dev) * (xy - prev), xy)
-        return torch.cat([xy, new], -1), self.label[i], mask
+        # Just after the turn, nobody could know yet, so those points aren't scored.
+        known = t >= (turn_at + (0.4 * n2).long())[:, None]
+        y = torch.where(second, torch.where(known, len(self.count), -100), self.label[i][:, None]).masked_fill(~mask, -100)
+        # Each drawing counts equally: half for its last point, half shared by all its points.
+        w = 0.5 * mask / n[:, None]
+        w[r, k] += 0.5
+        return torch.cat([xy, new], -1)[:, : int(n.max())], y[:, : int(n.max())], w[:, : int(n.max())]
+
+
+def lesson(model, p, y, w, teacher=None, trust=0.7):
+    scored = y != -100
+    out, w = model(p)[scored], w[scored] / len(y)
+    loss = (F.cross_entropy(out, y[scored], reduction="none") * w).sum()
+    if teacher is None:
+        return loss
+    with torch.no_grad():
+        want = teacher(p)[scored].softmax(-1)
+    return (1 - trust) * loss + trust * (F.cross_entropy(out, want, reduction="none") * w).sum()
 
 
 def main():
@@ -65,6 +110,7 @@ def main():
     a.add_argument("--batch", type=int, default=1024)
     a.add_argument("--lr", type=float, default=2e-3)
     a.add_argument("--device", default="cuda")
+    a.add_argument("--teacher", help="run to learn from")
     a = a.parse_args()
     torch.manual_seed(0)
     torch.set_float32_matmul_precision("high")
@@ -73,10 +119,11 @@ def main():
     to_dev, val_batch = lambda xs: tuple(x.to(dev) for x in xs), val.batch
     val.batch = lambda i, rng=None: to_dev(val_batch(i, rng))
     some = np.random.default_rng(1).permutation(len(val))[:20000]
-    model = Doodler(hidden=a.hidden, layers=a.layers)
+    model = Doodler(classes=len(data.count) + 1, hidden=a.hidden, layers=a.layers)
     model.gru.dropout = 0.1 if a.layers > 1 else 0.0
     model.to(dev)
     steady = copy.deepcopy(model)  # a running average of the weights, which is what gets used
+    teacher = load(Path("runs") / a.teacher / "model.pt").to(dev) if a.teacher else None
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
     out = Path("runs") / a.name
     out.mkdir(parents=True, exist_ok=True)
@@ -102,7 +149,7 @@ def main():
             done = min(1, (time.time() - begin) / total)
             for g in opt.param_groups:
                 g["lr"] = a.lr * min(1, (step + 1) / 500) * (0.01 + 0.99 * 0.5 * (1 + math.cos(math.pi * done)))
-            loss = loss_fn(model, *data.batch(i))
+            loss = lesson(model, *data.batch(i), teacher)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)

@@ -39,6 +39,7 @@ def load(path):
 
 @torch.no_grad()
 def probabilities(model, drawings, size=512):
+    """One row per drawing, one column per category; newer models have a last column for "something else"."""
     out = np.zeros((len(drawings), model.config["classes"]), np.float32)
     order = np.argsort([len(d) for d in drawings])
     for i in range(0, len(order), size):
@@ -51,6 +52,13 @@ def probabilities(model, drawings, size=512):
         h = model.gru(features(x))[0]
         out[idx] = model.head(h[torch.arange(len(idx)), torch.from_numpy(n - 1)]).softmax(-1).numpy()
     return out
+
+
+def split_else(p, classes=345):
+    """Percentages over the known categories, and the chance it is something else (None for models without it)."""
+    if p.shape[1] == classes:
+        return p, None
+    return p[:, :classes] / p[:, :classes].sum(1, keepdims=True), p[:, classes]
 
 
 def scores(p, y):
@@ -83,8 +91,10 @@ def main():
         whole.append(p)
     res = {"drawings": len(idx), "share_drawn": {}}
     for s in SHARES:
-        p = probabilities(model, [cut(d, s) for d in whole])
+        p, other = split_else(probabilities(model, [cut(d, s) for d in whole]))
         res["share_drawn"][str(s)] = r = scores(p, y)
+        if other is not None:
+            r["says_something_else"] = round(float((other > 0.5).mean()), 4)
         print(s, {k: v for k, v in r.items() if k != "by_confidence"}, flush=True)
     right = np.bincount(y, p.argmax(1) == y) / np.bincount(y)
     rank = np.argsort(right)
