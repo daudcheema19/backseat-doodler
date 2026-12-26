@@ -33,7 +33,7 @@ class Pile:
         z = np.load(ROOT / f"{split}.npz")
         label = z["label"].astype(np.int64)
         assert (np.diff(label) >= 0).all()  # sorted by category, so a category is one range
-        self.points = torch.from_numpy(z["points"]).to(device)
+        self.points = torch.from_numpy(z["points"].astype(np.uint8)).to(device)  # coordinates run from 0 to 255
         self.start = torch.from_numpy(z["start"]).to(device)
         self.label = torch.from_numpy(label).to(device)
         self.count = torch.bincount(self.label)
@@ -115,6 +115,8 @@ def main():
     torch.manual_seed(0)
     torch.set_float32_matmul_precision("high")
     dev = torch.device(a.device)
+    if dev.type == "cuda":
+        torch.cuda.set_per_process_memory_fraction(0.8)  # a full card stalls the driver under WSL instead of failing cleanly
     data, val = Pile("train", dev), Drawings("val")
     to_dev, val_batch = lambda xs: tuple(x.to(dev) for x in xs), val.batch
     val.batch = lambda i, rng=None: to_dev(val_batch(i, rng))
@@ -144,6 +146,12 @@ def main():
         tmp.replace(out / "resume.pt")
         torch.save({"config": model.config, "state": {k: v.cpu() for k, v in steady.state_dict().items()}}, out / "model.pt")
 
+    # The longest drawings first, without learning from them: if they fit, everything does.
+    longest = torch.topk(data.start[1:] - data.start[:-1], a.batch)[1]
+    lesson(model, *data.batch(longest), teacher).backward()
+    opt.zero_grad(set_to_none=True)
+    if dev.type == "cuda":
+        print("memory at most", round(torch.cuda.max_memory_allocated() / 2**30, 1), "GB", flush=True)
     while not stop and time.time() - begin < total:
         for i in data.sample(a.batch):
             done = min(1, (time.time() - begin) / total)
