@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backseat Doodler</title>
+<meta name="description" content="Start drawing and it tells you what it thinks it is, line by line. Runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233a6b58'/%3E%3Cpath d='M3 11c2-8 4-8 5-3s3 3 5-3' fill='none' stroke='%23dd9a2c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Backseat Doodler</h1>
+    <p>Start drawing. It won't wait for you to finish before telling you what it is.</p>
+  </header>
+  <div class="play">
+    <section aria-label="Your drawing">
+      <canvas id="paper" role="img" aria-label="Drawing area"></canvas>
+      <div class="buttons">
+        <button id="clear" type="button">Clear</button>
+        <button id="undo" type="button">Undo line</button>
+        <button id="replay" type="button">Replay</button>
+      </div>
+    </section>
+    <section class="mind" aria-label="Guesses">
+      <h2 id="remark">Loading…</h2>
+      <p class="label">Top five guesses. Tap the right one.</p>
+      <ol id="guesses">
+        <li><button type="button" disabled><span class="word">–</span><span class="pct"></span><span class="track"><i></i></span></button></li>
+        <li><button type="button" disabled><span class="word">–</span><span class="pct"></span><span class="track"><i></i></span></button></li>
+        <li><button type="button" disabled><span class="word">–</span><span class="pct"></span><span class="track"><i></i></span></button></li>
+        <li><button type="button" disabled><span class="word">–</span><span class="pct"></span><span class="track"><i></i></span></button></li>
+        <li><button type="button" disabled><span class="word">–</span><span class="pct"></span><span class="track"><i></i></span></button></li>
+      </ol>
+      <p id="verdict" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+  <details><summary>The <span id="count">345</span> things it knows</summary><p id="known"></p></details>
+  <p class="note">Your drawing stays in your browser. Trained on drawings from Google's <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! dataset</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+</main>
+<script src="doodle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

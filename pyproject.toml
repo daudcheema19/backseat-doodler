@@ -1,0 +1,28 @@
+[project]
+name = "backseat-doodler"
+version = "0.1.0"
+description = "Guesses what you're drawing while you draw it"
+requires-python = ">=3.12"
+dependencies = ["numpy", "torch"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "playwright==1.64.0",
+    "pyarrow>=27.0.0",
+]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
