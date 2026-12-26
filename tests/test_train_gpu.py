@@ -44,3 +44,17 @@ def test_mixed_drawings_become_something_else(pile, monkeypatch):
     assert set(y.unique().tolist()) <= {-100, 0, 2, 3} and (y == 3).any()
     assert (y[:, 0] == pile.label[i]).all()  # the start is still the first thing
     assert torch.isfinite(train_gpu.lesson(lambda q: torch.zeros(*q.shape[:2], 4), p, y, w))
+
+
+def test_smaller_groups_give_the_same_gradient(pile, monkeypatch):
+    from doodler.model import Doodler
+
+    whole = pile.batch(torch.arange(80, 120))
+    monkeypatch.setattr(pile, "batch", lambda i: tuple(x[i - 80] for x in whole))
+    grads = []
+    for cells in (10**6, 30):
+        torch.manual_seed(1)
+        m = Doodler(classes=4, hidden=8, layers=1)
+        train_gpu.learn(m, pile, torch.arange(80, 120), cells=cells)
+        grads.append(torch.cat([q.grad.flatten() for q in m.parameters()]))
+    assert torch.allclose(*grads, atol=1e-6)

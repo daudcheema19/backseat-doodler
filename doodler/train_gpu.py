@@ -101,6 +101,17 @@ def lesson(model, p, y, w, teacher=None, trust=0.7):
     return (1 - trust) * loss + trust * (F.cross_entropy(out, want, reduction="none") * w).sum()
 
 
+def learn(model, data, i, teacher=None, cells=60_000):
+    """Add up the gradient over one batch, in smaller groups when the drawings are long. Same result, less memory."""
+    longest = int((data.start[i + 1] - data.start[i]).max())
+    total = 0.0
+    for part in i.split(max(1, cells // longest)):
+        loss = lesson(model, *data.batch(part), teacher) * len(part) / len(i)
+        loss.backward()
+        total += loss.detach()
+    return total
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--minutes", type=float, default=60)
@@ -148,7 +159,7 @@ def main():
 
     # The longest drawings first, without learning from them: if they fit, everything does.
     longest = torch.topk(data.start[1:] - data.start[:-1], a.batch)[1]
-    lesson(model, *data.batch(longest), teacher).backward()
+    learn(model, data, longest, teacher)
     opt.zero_grad(set_to_none=True)
     if dev.type == "cuda":
         print("memory at most", round(torch.cuda.max_memory_allocated() / 2**30, 1), "GB", flush=True)
@@ -157,15 +168,14 @@ def main():
             done = min(1, (time.time() - begin) / total)
             for g in opt.param_groups:
                 g["lr"] = a.lr * min(1, (step + 1) / 500) * (0.01 + 0.99 * 0.5 * (1 + math.cos(math.pi * done)))
-            loss = lesson(model, *data.batch(i), teacher)
             opt.zero_grad(set_to_none=True)
-            loss.backward()
+            loss = learn(model, data, i, teacher)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             step, seen = step + 1, seen + len(i)
             with torch.no_grad():
                 torch._foreach_lerp_(list(steady.parameters()), list(model.parameters()), 1 - min(0.999, step / (step + 10)))
-            losses.append(loss.detach())
+            losses.append(loss)
         now = time.time() - begin
         if now > report or now >= total or stop:
             report = now + 180
