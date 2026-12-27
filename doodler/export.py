@@ -14,6 +14,8 @@ def export(model, words, out):
     out.mkdir(parents=True, exist_ok=True)
     s = model.state_dict()
     names = [f"gru.{k}_l{i}" for i in range(model.config["layers"]) for k in ("weight_ih", "weight_hh", "bias_ih", "bias_hh")] + ["head.weight", "head.bias"]
+    # A "something else" answer is left out: it caught 2% of unknown drawings. The rest then share 100%, as in evaluate.split_else.
+    s["head.weight"], s["head.bias"] = s["head.weight"][: len(words)], s["head.bias"][: len(words)]
     np.concatenate([s[n].numpy().ravel() for n in names]).astype("<f2").tofile(out / "model.bin")
     (out / "model.json").write_text(json.dumps({"hidden": model.config["hidden"], "layers": model.config["layers"], "words": words}) + "\n")
 

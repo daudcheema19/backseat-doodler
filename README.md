@@ -11,24 +11,27 @@ percentages, and updates them with every point you draw. Everything runs in the 
 
 | Share drawn | Right first guess | Right answer in the top five | What it says on average |
 |---|---|---|---|
-| 10% | 4.4% | 14.8% | 7.9% |
-| 25% | 15.9% | 39.4% | 21.1% |
-| 50% | 41.6% | 72.3% | 43.7% |
-| 75% | 65.7% | 89.2% | 63.2% |
-| 100% | 76.3% | 93.5% | 73.0% |
+| 10% | 4.7% | 15.7% | 7.2% |
+| 25% | 16.3% | 40.6% | 19.7% |
+| 50% | 41.4% | 72.6% | 41.8% |
+| 75% | 65.8% | 89.4% | 62.3% |
+| 100% | 79.7% | 94.4% | 75.2% |
 
-- **Sketches from another dataset:** on 16,080 TU-Berlin sketches of things it knows, the first guess is right 65.7% of the time once they are finished.
-- **Too sure early on:** a quarter of the way in, it says 21% on average and is right 16% of the time.
-- **It doesn't know what it doesn't know:** shown things it never learned, it is still at least 90% sure 5.5% of the time.
+- **Sketches from another dataset:** on 16,080 TU-Berlin sketches of things it knows, the first guess is right 71.1% of the time once they are finished.
+- **Too sure early on:** a quarter of the way in, it says 20% on average and is right 16% of the time.
+- **It doesn't know what it doesn't know:** shown things it never learned, it is still at least 90% sure 6.1% of the time.
+  Teaching it to answer "something else" failed: it did so for 2.2% of them, so the demo leaves that answer out.
 
-A larger version that also learns from half-finished drawings and can answer "something else" is being trained.
+This is the second version. The first got 76.3% on finished drawings and 41.6% at half drawn; its full results are in `results/full-*.json`, and these are in
+`results/v2-*.json`.
 
 ## How it works
 
-Drawings are lists of pen points, not pictures. A recurrent network (GRU, two layers of 512) reads one point at a time and makes a guess
-after each, so guessing early is part of the training and not an extra step. It trained for an hour on an RTX 4080, on 9.2 million drawings.
+Drawings are lists of pen points, not pictures. A recurrent network (GRU, two layers of 640) reads one point at a time and makes a guess
+after each, so guessing early is part of the training and not an extra step. It trained for 90 minutes on an RTX 4080,
+on 18.5 million drawings, learning from both the right answers and a larger model trained for two hours first.
 
-The browser runs it in plain JavaScript with 16-bit weights, a 5 MB download. Only new points are read, so guesses keep up with the pen.
+The browser runs it in plain JavaScript with 16-bit weights, an 8 MB download. Only new points are read, so guesses keep up with the pen.
 
 ## Run it
 
@@ -46,8 +49,8 @@ uv run python -m doodler.export --name rough        # write it into demo/model
 uv run pytest                                       # the browser tests need Playwright's Chromium
 ```
 
-`doodler/train_gpu.py` trains the full model and needs PyTorch with CUDA. `scripts/improve.sh` trains the next version: a large teacher,
-then a smaller model that learns from it.
+`doodler/train_gpu.py` trains the full model and needs PyTorch with CUDA. `scripts/improve.sh` trains the current version: a large
+teacher, then the smaller model that learns from it.
 
 ## Layout
 
