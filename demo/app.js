@@ -135,7 +135,6 @@ $("replay").onclick = () => {
 };
 
 addEventListener("resize", fit);
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => paint(strokes));
 fit(); buttons();
 (async () => {
   try {
